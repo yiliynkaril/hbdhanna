@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ink & Soul Mobile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Inter:wght@300;400&family=Courier+Prime&display=swap" rel="stylesheet">
+    <style>
+        .paper-texture { background-color: #fffdf9; background-image: radial-gradient(#e5e7eb 0.5px, transparent 0.5px); background-size: 15px 15px; }
+        .handwriting { font-family: 'Dancing Script', cursive; }
+        .typewriter { font-family: 'Courier Prime', monospace; }
+        .minimal { font-family: 'Inter', sans-serif; text-transform: lowercase; letter-spacing: -0.02em; }
+        .tab-active { border-bottom: 2px solid #444; color: #000; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-stone-50 h-screen flex flex-col overflow-hidden">
+
+    <header class="bg-white border-b border-stone-200">
+        <div class="flex justify-around text-stone-400 text-xs font-bold uppercase tracking-tighter py-4">
+            <button id="tabWrite" onclick="switchTab('write')" class="tab-active pb-1">1. Write</button>
+            <button id="tabDesign" onclick="switchTab('design')" class="pb-1">2. Design</button>
+            <button id="tabPreview" onclick="switchTab('preview')" class="pb-1">3. Preview</button>
+        </div>
+    </header>
+
+    <main class="flex-1 relative overflow-y-auto p-4">
+        
+        <section id="sectionWrite" class="space-y-4">
+            <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest">Your Message</label>
+            <textarea id="letterInput" class="w-full h-64 p-4 border border-stone-200 rounded-xl outline-none focus:border-stone-400 text-stone-800 leading-relaxed" placeholder="start typing..."></textarea>
+        </section>
+
+        <section id="sectionDesign" class="hidden space-y-8">
+            <div>
+                <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-3">Font Style</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="updateFont('minimal')" class="p-3 bg-white border border-stone-200 rounded-lg text-sm">Minimal</button>
+                    <button onclick="updateFont('handwriting')" class="p-3 bg-white border border-stone-200 rounded-lg text-sm">Script</button>
+                    <button onclick="updateFont('typewriter')" class="p-3 bg-white border border-stone-200 rounded-lg text-sm">Retro</button>
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-3">Emoji Scrapbook</label>
+                <div class="flex justify-between bg-white p-4 border border-stone-200 rounded-xl">
+                    <button onclick="addEmoji('✨')" class="text-2xl">✨</button>
+                    <button onclick="addEmoji('🌿')" class="text-2xl">🌿</button>
+                    <button onclick="addEmoji('🤍')" class="text-2xl">🤍</button>
+                    <button onclick="addEmoji('☁️')" class="text-2xl">☁️</button>
+                    <button onclick="addEmoji('🌸')" class="text-2xl">🌸</button>
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-3">Envelope Shade</label>
+                <div class="flex gap-4">
+                    <button onclick="changeEnv('#fecaca')" class="w-10 h-10 rounded-full bg-red-200"></button>
+                    <button onclick="changeEnv('#e9d5ff')" class="w-10 h-10 rounded-full bg-purple-200"></button>
+                    <button onclick="changeEnv('#dcfce7')" class="w-10 h-10 rounded-full bg-green-100"></button>
+                    <button onclick="changeEnv('#fafaf9')" class="w-10 h-10 rounded-full bg-stone-100 border border-stone-300"></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="sectionPreview" class="hidden flex flex-col items-center space-y-6">
+            <div id="paper" class="paper-texture w-full aspect-[3/4] shadow-xl p-8 relative overflow-hidden">
+                <div id="emojiLayer" class="absolute inset-0 pointer-events-none opacity-50 p-4"></div>
+                <div id="textPreview" class="minimal text-stone-800 text-base whitespace-pre-wrap">your letter...</div>
+            </div>
+            
+            <div id="envelope" class="w-full h-40 bg-stone-100 rounded-b-xl shadow-lg flex items-center justify-center border-t border-black/5">
+                <span class="text-stone-400 text-[10px] uppercase tracking-[0.2em]">sent with love</span>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="p-4 bg-white border-t border-stone-100">
+        <button class="w-full py-4 bg-stone-900 text-white font-bold rounded-2xl shadow-lg active:scale-95 transition">Download Image</button>
+    </footer>
+
+    <script>
+        const textPreview = document.getElementById('textPreview');
+        const letterInput = document.getElementById('letterInput');
+        const emojiLayer = document.getElementById('emojiLayer');
+        const envelope = document.getElementById('envelope');
+
+        // Tab Switching Logic
+        function switchTab(tab) {
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+            document.querySelectorAll('header button').forEach(b => b.classList.remove('tab-active'));
+            
+            if(tab === 'write') {
+                document.getElementById('sectionWrite').classList.remove('hidden');
+                document.getElementById('tabWrite').classList.add('tab-active');
+            } else if(tab === 'design') {
+                document.getElementById('sectionDesign').classList.remove('hidden');
+                document.getElementById('tabDesign').classList.add('tab-active');
+            } else {
+                document.getElementById('sectionPreview').classList.remove('hidden');
+                document.getElementById('tabPreview').classList.add('tab-active');
+            }
+        }
+
+        // Real-time Update
+        letterInput.addEventListener('input', (e) => {
+            textPreview.textContent = e.target.value || "your letter...";
+        });
+
+        function updateFont(style) {
+            textPreview.className = `${style} text-stone-800 text-base whitespace-pre-wrap`;
+        }
+
+        function addEmoji(emoji) {
+            const span = document.createElement('span');
+            span.textContent = emoji;
+            span.className = "absolute text-xl";
+            span.style.left = Math.random() * 80 + 5 + '%';
+            span.style.top = Math.random() * 80 + 5 + '%';
+            span.style.transform = `rotate(${Math.random() * 30 - 15}deg)`;
+            emojiLayer.appendChild(span);
+        }
+
+        function changeEnv(color) {
+            envelope.style.backgroundColor = color;
+        }
+    </script>
+</body>
+              </html>
+                
